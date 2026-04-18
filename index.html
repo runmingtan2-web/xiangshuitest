@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>气味人格测试 | 寻找你的专属香气</title>
+    <!-- 引入 html2canvas 用于真实生成并保存图片 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        /* 新增了 Courier Prime 打字机字体，用于塑造 Le Labo 的标签感 */
+        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime&family=Noto+Serif+SC:wght@400;600&display=swap');
+
+        :root {
+            /* 温馨、高级的暖沙色盘 */
+            --bg-color: #F7F5F0; 
+            --card-bg: rgba(255, 255, 255, 0.65);
+            --text-main: #3D3833;
+            --text-light: #7A7268;
+            --primary: #BCA384; /* 高级琥珀/香槟色 */
+            --primary-hover: #A68D6E;
+            --border-color: rgba(188, 163, 132, 0.3);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            
+            --font-serif: 'Noto Serif SC', 'Playfair Display', serif;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-mono: 'Courier Prime', monospace; /* 注册打字机字体 */
+            
+            /* 极速交互延迟 */
+            --transition-speed: 0.2s; 
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            height: 100vh;
+            height: 100dvh; /* 严格限制在屏幕高度内 */
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: radial-gradient(circle at 50% 0%, #FFFFFF 0%, #F7F5F0 70%);
+            overflow: hidden; /* 核心修复：禁止外层整个页面滚动 */
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            height: 100%;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 500px) {
+            .container {
+                height: 85vh; 
+                max-height: 800px;
+                border-radius: 24px;
+                box-shadow: 0 20px 40px rgba(0,0,0,0.03);
+            }
+        }
+
+        /* 磨砂玻璃卡片 */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 30px 24px;
+            position: relative;
+            overflow: hidden; /* 核心修复：防止内容撑破卡片 */
+        }
+
+        /* 动画过渡类 */
+        .fade-screen {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity var(--transition-speed) ease, transform var(--transition-speed) ease;
+            flex: 1;
+            flex-direction: column;
+            min-height: 0; /* 核心修复：允许 flex 子元素内部收缩并滚动 */
+            overflow: hidden;
+        }
+
+        .fade-screen.active {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 首页 Le Labo 风格药剂师标签样式 */
+        .lelabo-label {
+            background: #FDFCF8; /* 仿旧米白贴纸底色 */
+            border: 1px solid #2B2B2B; /* 碳黑色外边框 */
+            padding: 30px 24px;
+            margin: auto;
+            width: 100%;
+            max-width: 380px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 4px 4px 0px rgba(188, 163, 132, 0.25); /* 复古错位阴影 */
+        }
+        
+        /* 标签内圈的细线 */
+        .lelabo-label::after {
+            content: '';
+            position: absolute;
+            top: 4px; left: 4px; right: 4px; bottom: 4px;
+            border: 1px solid rgba(43, 43, 43, 0.15);
+            pointer-events: none;
+        }
+
+        .ll-row {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: #555;
+            letter-spacing: 1px;
+        }
+        
+        .ll-line {
+            height: 1px;
+            background: #2B2B2B;
+            margin: 16px 0;
+            width: 100%;
+        }
+        
+        .ll-title-group {
+            text-align: center;
+            margin: 24px 0;
+        }
+        
+        .ll-title-group h1 {
+            font-family: var(--font-serif);
+            font-size: 25px;
+            font-weight: 600;
+            color: #2B2B2B;
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+        }
+        
+        .ll-subtitle {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: 4px;
+            color: #777;
+        }
+        
+        .ll-desc {
+            font-size: 14px;
+            color: #4A4A4A;
+            text-align: justify;
+            text-align-last: center;
+            line-height: 1.8;
+            margin-bottom: 24px;
+            font-family: var(--font-serif);
+        }
+        
+        /* 新增：兑换码输入框样式 */
+        .ll-input-container {
+            margin-bottom: 15px;
+        }
+        .ll-input-label {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: #777;
+            display: block;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+        .ll-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px dashed #2B2B2B;
+            padding: 8px;
+            font-family: var(--font-mono);
+            font-size: 16px;
+            color: #2B2B2B;
+            text-align: center;
+            outline: none;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            transition: border-color var(--transition-speed);
+        }
+        .ll-input:focus {
+            border-bottom-color: var(--primary);
+        }
+        .ll-input::placeholder {
+            color: #ccc;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: none;
+        }
+        .ll-error {
+            color: #A68D6E; /* 采用温暖的色调而不是刺眼的红色，保持高级感 */
+            font-size: 12px;
+            text-align: center;
+            margin-top: 8px;
+            min-height: 18px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            font-family: var(--font-sans);
+        }
+        /* 输错时的轻微抖动动画 */
+        .shake {
+            animation: shakeError 0.4s ease-in-out;
+        }
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-4px); }
+            40%, 80% { transform: translateX(4px); }
+        }
+        
+        .btn-labo {
+            background-color: transparent;
+            color: #2B2B2B;
+            border: 1px solid #2B2B2B;
+            padding: 14px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            letter-spacing: 2px;
+            margin-top: 15px;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            text-align: center;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 2; /* 确保在内边框上方可以点击 */
+        }
+        
+        .btn-labo:hover {
+            background-color: #2B2B2B;
+            color: #FDFCF8;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            padding: 16px 32px;
+            font-size: 16px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            width: 100%;
+            font-family: var(--font-sans);
+            box-shadow: 0 8px 16px rgba(188, 163, 132, 0.2);
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        /* 答题页样式 */
+        .progress-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        .progress-text {
+            font-family: var(--font-serif);
+            color: var(--primary);
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+        .progress-bar-bg {
+            flex: 1;
+            height: 4px;
+            background: rgba(188, 163, 132, 0.15);
+            margin-left: 15px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-title {
+            font-family: var(--font-serif);
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: auto;
+        }
+
+        .option-item {
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.15s ease; /* 极速响应 */
+            font-size: 15px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+        }
+
+        .option-item:hover {
+            background: rgba(255, 255, 255, 0.8);
+            transform: translateY(-1px);
+        }
+
+        .option-item.selected {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            transform: scale(0.98);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-light);
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            padding: 12px 24px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            flex: 1;
+        }
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(255,255,255,0.5);
+            color: var(--text-main);
+        }
+        .btn-secondary:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* 结果页样式 */
+        .result-scroll {
+            overflow-y: auto;
+            flex: 1;
+            min-height: 0; /* 核心修复：强制内部生成滚动条 */
+            padding-right: 5px;
+            padding-bottom: 20px;
+            -webkit-overflow-scrolling: touch; 
+        }
+        
+        .result-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .result-scroll::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        .result-subtitle {
+            font-size: 13px;
+            color: var(--primary);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .result-title {
+            font-family: var(--font-serif);
+            font-size: 24px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        /* 新增：结果页哲学解释语样式 */
+        .result-philosophy {
+            font-size: 13px;
+            color: var(--text-light);
+            text-align: center;
+            margin-top: -15px;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            padding: 0 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .result-section {
+            background: rgba(255,255,255,0.4);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .result-section h3 {
+            font-family: var(--font-serif);
+            font-size: 15px;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .result-section h3::before {
+            content: '';
+            display: block;
+            width: 4px;
+            height: 14px;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        .result-section p {
+            font-size: 14px;
+            color: var(--text-main);
+            line-height: 1.7;
+        }
+
+        .perfume-list {
+            list-style: none;
+            margin-top: 10px;
+        }
+
+        .perfume-item {
+            margin-bottom: 12px;
+            font-size: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+        .perfume-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        .perfume-name {
+            font-weight: 600;
+            color: var(--text-main);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 10px;
+            flex-shrink: 0; /* 核心修复：防止底部按钮被挤压出屏幕 */
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            border-radius: 30px;
+            padding: 14px 24px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            text-align: center;
+        }
+        .btn-outline:hover {
+            background: rgba(188, 163, 132, 0.1);
+        }
+
+        /* 简单动画 */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .loading {
+            text-align: center;
+            font-family: var(--font-serif);
+            color: var(--primary);
+            font-size: 18px;
+            margin: auto;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="glass-card">
+        
+        <!-- 欢迎页 (Le Labo 实验室药剂贴纸风格) -->
+        <div id="screen-intro" class="fade-screen active">
+            <div class="lelabo-label">
+                <div class="ll-row">
+                    <span>COMPOUND / 01</span>
+                    <span>2026</span>
+                </div>
+                <div class="ll-line"></div>
+                <div class="ll-title-group">
+                    <h1>寻找你的专属香气</h1>
+                    <div class="ll-subtitle">OLFACTORY DISCOVERY</div>
+                </div>
+                <div class="ll-desc">
+                    香水是情绪的延伸，也是隐形的个人名片。<br><br>
+                    通过20个生活碎片与感官直觉，犹如在实验室中精准调配，找到最契合你灵魂底色的那一支香。
+                </div>
+                
+                <!-- 新增：兑换码输入区 -->
+                <div class="ll-input-container">
+                    <label class="ll-input-label" for="access-code">兑换码</label>
+                    <input type="text" id="access-code" class="ll-input" placeholder="输入兑换码开始测试" autocomplete="off">
+                    <div class="ll-error" id="code-error">兑换码无效，请重新核对</div>
+                </div>
+
+                <div class="ll-line"></div>
+                <div class="ll-row">
+                    <span>FOR: YOU</span>
+                    <span>NOTES: 20</span>
+                </div>
+                <!-- 核心修改：点击事件改为先校验兑换码 -->
+                <button class="btn-labo" onclick="checkCodeAndStart()">[ 开始气味探索 ]</button>
+            </div>
+        </div>
+
+        <!-- 答题页 -->
+        <div id="screen-quiz" class="fade-screen">
+            <div class="progress-container">
+                <span class="progress-text" id="progress-text">01 / 20</span>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="progress-fill"></div>
+                </div>
+            </div>
+            
+            <div id="question-text" class="question-title">题目加载中...</div>
+            
+            <div class="options-list" id="options-container">
+                <!-- 选项动态生成 -->
+            </div>
+
+            <div class="controls">
+                <button class="btn-secondary" id="btn-prev" onclick="prevQuestion()">上一题</button>
+                <button class="btn-secondary" id="btn-next" onclick="nextQuestion()">下一题</button>
+            </div>
+        </div>
+
+        <!-- 分析过渡页 -->
+        <div id="screen-loading" class="fade-screen">
+            <div class="loading">正在生成您的气味画像...</div>
+        </div>
+
+        <!-- 结果页 -->
+        <div id="screen-result" class="fade-screen">
+            <div class="result-scroll">
+                <div class="result-subtitle">YOUR SIGNATURE SCENT</div>
+                <div class="result-title" id="res-title">标题加载中</div>
+                
+                <!-- 新增：结果页哲学解释语 -->
+                <div class="result-philosophy">
+                    「 气味是一面情绪的镜子。你并非只属于某一种香调，此刻的结果，映照的是你当下的心境与渴求。或许换一个时间与心情，属于你的香气也会随之变幻。 」
+                </div>
+
+                <div class="result-section">
+                    <h3>你的香水气质偏好</h3>
+                    <p id="res-vibe">内容加载中...</p>
+                </div>
+
+                <div class="result-section">
+                    <h3>香调与场景指北</h3>
+                    <p><strong>适合你的香调：</strong><span id="res-tone"></span></p>
+                    <p style="margin-top: 8px;"><strong>寻找香水时关注：</strong><span id="res-notes"></span></p>
+                    <p style="margin-top: 8px;"><strong>完美穿香场景：</strong><span id="res-scene"></span></p>
+                    <p style="margin-top: 8px;"><strong>气味电影感：</strong><span id="res-movie"></span></p>
+                </div>
+
+                <div class="result-section" style="background: rgba(188, 163, 132, 0.1); border-color: rgba(188, 163, 132, 0.2);">
+                    <h3>专属香水推荐单</h3>
+                    <ul class="perfume-list" id="res-list">
+                        <!-- 推荐列表动态生成 -->
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn-primary" onclick="shareResult()">保存香气海报</button>
+                <button class="btn-outline" onclick="restartTest()">重新测试</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // --- 数据定义区 ---
+    // 8大结果分类 (0: 水生皂香, 1: 冷冽绿意, 2: 静谧木质, 3: 高智西普, 4: 明媚柑橘, 5: 清透花果, 6: 华丽白花, 7: 治愈美食)
+    const profiles = [
+        {
+            title: "以香饰人，境随心转",
+            vibe: "绝对的秩序感与不被打扰的宁静。你像一件刚洗过、晾在冷空气里的白衬衫，干净得没有一丝杂念。你不需要通过气味去讨好任何人，你的香水是你在这个嘈杂世界里，为自己划下的一道隐形边界线。",
+            tone: "极简水生调、干净皂香、清冷醛香",
+            notes: "海盐、白麝香、睡莲、醛",
+            scene: "独自逛美术馆，或需要极度专注、理清思绪的工作日",
+            movie: "凌晨六点没有人的街道，或是刚洗完澡后带着水汽的纯白毛巾",
+            list: [
+                { name: "Maison Margiela 慵懒周末", desc: "经典不出错：像在洗得干干净净的纯白床单上醒来。" },
+                { name: "Le Labo 别样13", desc: "极简伪体香：清冷通透的降龙涎香醚，宛如刚沐浴后的干净肌肤。" },
+                { name: "Maison Margiela 航海日记", desc: "清透水生感：迎面而来的海风与纯净的水汽，让人瞬间拥有深呼吸的自由。" }
+            ]
+        },
+        {
+            title: "以香饰人，境随心转",
+            vibe: "蓬勃但野生的生命力。你不喜欢人工雕琢的痕迹，讨厌圆滑与世俗。你带着一种清透的疏离感，对周遭的环境有着极高的感知力，就像森林里随风摇曳的草木，随时准备抽身离去。",
+            tone: "纯粹绿叶调、微苦草本调、泥土气息",
+            notes: "无花果叶、薄荷、香根草、青草",
+            scene: "雨后初晴的散步，或者一场逃离城市喧嚣的短途旅行",
+            movie: "雨后初晴的散步，折断的植物根茎散发出的微苦与生机",
+            list: [
+                { name: "Maison Margiela 雨后初晴", desc: "生机盎然：还原了大雨过后，泥土、水汽与松针混合的清透自然感。" },
+                { name: "Le Labo 香根草46", desc: "清冷沙龙香：极致干燥的微苦绿意与泥土气息，带着生人勿近的疏离。" },
+                { name: "Hermès 尼罗河花园", desc: "经典草木香：带着水汽的青涩柚子与莲花，微苦且回甘。" }
+            ]
+        },
+        {
+            title: "以香饰人，境随心转",
+            vibe: "岁月的沉淀与内心的笃定。你不追求第一眼的惊艳，但拥有让人安定下来的力量。你习惯隐藏锋芒，像一本翻开的旧书，或是古老寺庙里的檀香，带着微苦的理智和深不见底的温柔。",
+            tone: "冷感木质调、焚香、茶香",
+            notes: "愈创木、雪松、乳香、檀木",
+            scene: "深夜独处阅读时，或出席需要展现专业度与沉稳感的商务谈判",
+            movie: "深夜独处阅读时的一盏暖灯，或是古董店里带着时间灰尘的木质家具",
+            list: [
+                { name: "Le Labo 檀香木33", desc: "个性辨识度：带有皮革与辛香的干燥檀木，干练且带有书卷气，绝不盲从潮流。" },
+                { name: "Tom Ford 珍华乌木 (Oud Wood)", desc: "沉稳知性：干燥、温暖、极具教养的木质香，像一件高级的羊绒大衣。" },
+                { name: "Aesop 炽 (Hwyl)", desc: "静心冥想：柏树与白桦的烟熏感，像在古老森林深处的一场冥想。" }
+            ]
+        },
+        {
+            title: "以香饰人，境随心转",
+            vibe: "丰富的层次感与不可预料的神秘。你外表冷漠高级，内心却有着极其古典的浪漫情怀。这支香水是你的战袍，赋予你清醒的头脑、高智感的美学，和一种不被轻易看透的深邃。",
+            tone: "摩登西普调、带药感的广藿玫瑰",
+            notes: "广藿香、橡木苔、保加利亚玫瑰、皮革",
+            scene: "穿上风衣走在秋天落叶的街道，或是一个人去看一场先锋话剧",
+            movie: "穿着黑丝绒长裙走在秋天落叶的街道，或是一个人去看一场先锋话剧",
+            list: [
+                { name: "Le Labo 红茶29", desc: "独立清冷：无花果的微甜与红茶、雪松交织，深邃且充满令人沉沦的神秘感。" },
+                { name: "Frederic Malle 贵妇肖像", desc: "女王气场：宏大的广藿玫瑰，气场极强，带着一种具有侵略性的华丽。" },
+                { name: "Sisley 缘月 (Eau du Soir)", desc: "老钱千金：经典的西普调，凛冽的清苦后是高级的脂粉感，非常具有古典美。" }
+            ]
+        },
+        {
+            title: "以香饰人，境随心转",
+            vibe: "毫不掩饰的快乐与真诚的感染力。你像夏天剥开一颗橘子瞬间迸发的水汽，清爽、直接、充满元气。你拒绝沉闷和内耗，你的出现，总能驱散周围的阴霾。",
+            tone: "柑橘调、清新果香",
+            notes: "佛手柑、葡萄柚、橙花、血橙",
+            scene: "阳光明媚的周末早晨，或是和最好的朋友们去游乐园大笑的时刻",
+            movie: "阳光明媚的周末早晨，海边的微风和一杯加满冰块的鲜榨柠檬水",
+            list: [
+                { name: "Le Labo 佛手柑22", desc: "鲜活夏日：极具爆发力的柚子与佛手柑，干净、明亮，充满令人愉悦的活力。" },
+                { name: "Acqua di Parma 卡普里岛橙", desc: "清爽无负担：极其纯粹的甜橙与橘子，瞬间让人心情大好。" },
+                { name: "Jo Malone 青柠罗勒与柑橘", desc: "文艺果香：酸涩清透，带着一点草本的克制，百搭且轻盈。" }
+            ]
+        },
+        {
+            title: "以香饰人，境随心转",
+            vibe: "毫无攻击性的温柔与恰到好处的共情力。你细腻且善解人意，不会咄咄逼人，但靠近你的人都会不自觉地卸下防备。你身上的香气，就像春天的第一阵微风，柔软而浪漫。",
+            tone: "轻盈花香调、水润果香",
+            notes: "铃兰、小苍兰、白桃、牡丹",
+            scene: "令人心动的初次约会，或者是日常通勤时想要给自己一点好心情的早晨",
+            movie: "令人心动的初次约会，女孩裙摆拂过花丛带起的微甜气息",
+            list: [
+                { name: "Maison Margiela 春日公园", desc: "初恋氛围：轻盈柔美的铃兰与水梨，完美还原了春日繁花盛开的浪漫与柔软。" },
+                { name: "Dior 花漾甜心", desc: "温柔甜美：娇柔的牡丹与玫瑰，极具女性魅力的甜美气息。" },
+                { name: "Jo Malone 蓝风铃", desc: "清透灵动：像沾着露水的西瓜和水生花朵，轻盈剔透。" }
+            ]
+        },
+        {
+            title: "以香饰人，境随心转",
+            vibe: "极致的自信与盛放的欲望。你不甘平庸，享受成为视线的中心。你就像盛放的晚香玉或茉莉，带着馥郁、迷人甚至带点侵略性的美，让人无法忽视，只要出场，就是绝对的主角。",
+            tone: "浓郁白花调、粉香花香调",
+            notes: "晚香玉、大马士革玫瑰、依兰、橙花",
+            scene: "盛装打扮的晚宴、派对，或是任何你想要展现极致魅力的夜晚",
+            movie: "盛装打扮的晚宴，聚光灯下摇曳生姿的身影，眼波流转",
+            list: [
+                { name: "Maison Margiela 花卉市场", desc: "馥郁绽放：像抱着一大束刚剪下的晚香玉与玫瑰，真实、纯粹且充满生命力。" },
+                { name: "Gucci 繁花 (Bloom)", desc: "人间富贵花：纯粹浓郁的白花束，晚香玉和茉莉交织出的古典妩媚。" },
+                { name: "Frederic Malle 醉人晚香玉", desc: "极致诱惑：最真实的晚香玉，带着青绿感和肉体气息，性感且高级。" }
+            ]
+        },
+        {
+            title: "以香饰人，境随心转",
+            vibe: "对感官体验的极致追求和对自我的极致宠溺。你在疲惫时渴望被温暖包裹，也愿意给予他人安全感。你像一杯加了百利甜的热可可，浓郁、丝滑、带着让人无法抗拒的上瘾感。",
+            tone: "美食调、温暖东方调",
+            notes: "香草、零陵香豆、焦糖、琥珀",
+            scene: "冬日的被窝里、与爱人亲密相拥的时刻，或是需要极大情绪抚慰的疲惫夜晚",
+            movie: "冬日窗外下着雪，你躲在被窝里看电影，壁炉里的火光摇曳",
+            list: [
+                { name: "Maison Margiela 壁炉火光", desc: "炉火纯青：极其治愈的烤栗子与木柴燃烧的香气，能瞬间带来极大的情绪抚慰。" },
+                { name: "YSL 黑鸦片 (Black Opium)", desc: "魅惑微醺：咖啡与香草的碰撞，甜蜜中带着一丝摇滚的叛逆，极其诱人。" },
+                { name: "Kilian 天使之享", desc: "纸醉金迷：干邑白兰地混合着肉桂与果仁糖，微醺又极其醇厚温暖。" }
+            ]
+        }
+    ];
+
+    // 题目库及选项映射 (profile index)
+    const questions = [
+        {
+            q: "【初醒瞬间】如果可以选择，你希望在一个怎样的早晨醒来？",
+            options: [
+                { t: "A. 阳光透过纯白纱帘，干净的棉质床单上满是阳光烤过的味道。", p: 0 },
+                { t: "B. 窗外是茂密的森林，推开窗能闻到晨露和折断的树枝气息。", p: 1 },
+                { t: "C. 伴随着楼下咖啡馆飘来的烘焙香气，温暖且慵懒。", p: 7 },
+                { t: "D. 听着海浪拍打礁石的声音，空气里有微咸的湿润感。", p: 0 }
+            ]
+        },
+        {
+            q: "【气象偏好】最让你感到舒适，甚至能激发灵感的天气是？",
+            options: [
+                { t: "A. 连绵不断的阴雨天，世界仿佛被按下暂停键。", p: 3 },
+                { t: "B. 干燥冷冽的冬日，呼出的气变成白雾。", p: 2 },
+                { t: "C. 炽热明媚的夏日，一切都充满了蓬勃的生命力。", p: 4 },
+                { t: "D. 春雨初晴，万物复苏时的清透感。", p: 5 }
+            ]
+        },
+        {
+            q: "【深夜角落】凌晨一点，你更愿意身处何处？",
+            options: [
+                { t: "A. 放着黑胶唱片的爵士酒吧，喝着一杯微醺的特调。", p: 3 },
+                { t: "B. 顶楼的露台，独自吹着晚风俯瞰城市霓虹。", p: 2 },
+                { t: "C. 窝在家里最软的沙发上，裹着毯子重温一部老电影。", p: 7 },
+                { t: "D. 走在空无一人的街道上，享受绝对的独处。", p: 0 }
+            ]
+        },
+        {
+            q: "【味觉通感】如果要用一种饮品形容你今天的精神状态，会是？",
+            options: [
+                { t: "A. 气泡水加满冰块与新鲜柠檬。", p: 4 },
+                { t: "B. 一杯口感极其丝滑浓郁的热可可。", p: 7 },
+                { t: "C. 挂杯的红酒，层次丰富且耐人寻味。", p: 6 },
+                { t: "D. 冲泡温度刚刚好的一壶清淡白茶。", p: 5 }
+            ]
+        },
+        {
+            q: "【气味执念】哪种生活中的\"边缘气味\"最让你上瘾？",
+            options: [
+                { t: "A. 刚修剪过的草坪散发的青涩味。", p: 1 },
+                { t: "B. 翻开旧书页时那股干燥的纸浆味。", p: 2 },
+                { t: "C. 剥开橘子皮瞬间喷薄而出的水汽。", p: 4 },
+                { t: "D. 大雨过后，泥土混合着青苔的腥气。", p: 1 }
+            ]
+        },
+        {
+            q: "【肌肤触感】今天要去见一个很重要的人，你会穿上哪种材质的衣服？",
+            options: [
+                { t: "A. 挺括利落、没有一丝褶皱的白衬衫。", p: 0 },
+                { t: "B. 柔软贴肤，能把整个人包裹进去的羊绒衫。", p: 2 },
+                { t: "C. 丝滑流动，顺着身体曲线垂坠的真丝长裙。", p: 6 },
+                { t: "D. 粗粝硬挺的皮衣或重磅做旧单品。", p: 3 }
+            ]
+        },
+        {
+            q: "【色彩光谱】打开你的衣柜，占据绝对主导的视觉色系是？",
+            options: [
+                { t: "A. 黑白灰，极简克制，没有多余的修饰。", p: 0 },
+                { t: "B. 大地色系，温暖包容，像秋天的落叶。", p: 2 },
+                { t: "C. 柔和低饱和的色彩，温柔且不刺眼。", p: 5 },
+                { t: "D. 鲜明、明亮，甚至带有强烈的撞色。", p: 4 }
+            ]
+        },
+        {
+            q: "【空间光影】你最偏爱的室内光线质感是？",
+            options: [
+                { t: "A. 阳光毫无保留地洒满整个房间，明亮透彻。", p: 4 },
+                { t: "B. 朦胧温润的暖黄落地灯，在墙上打出柔光。", p: 7 },
+                { t: "C. 百叶窗透进来的清冷条纹光，带着某种秩序感。", p: 2 },
+                { t: "D. 摇曳且暗昧的烛光，看不清角落的阴影。", p: 3 }
+            ]
+        },
+        {
+            q: "【配饰哲学】出门前的最后一步，你会选择什么样的单品点缀自己？",
+            options: [
+                { t: "A. 存在感极强的金属首饰，夸张且吸睛。", p: 6 },
+                { t: "B. 细巧贴肤的锁骨链，只有靠近才能发现。", p: 5 },
+                { t: "C. 一块有质感、低调的机械腕表。", p: 2 },
+                { t: "D. 什么都不戴，保持绝对的轻盈和无负担。", p: 0 }
+            ]
+        },
+        {
+            q: "【私人景观】你手机相册里，随手拍下最多的风景是？",
+            options: [
+                { t: "A. 树木、森林、植物的局部特写。", p: 1 },
+                { t: "B. 繁华喧闹的城市霓虹、街角的咖啡馆。", p: 7 },
+                { t: "C. 各种形态的云朵与干净无垠的天空。", p: 0 },
+                { t: "D. 有年代感的旧建筑、博物馆或古董店。", p: 3 }
+            ]
+        },
+        {
+            q: "【社交距离】你希望别人在什么样的距离，察觉到你的香水味？",
+            options: [
+                { t: "A. 擦肩而过时，留下一阵若有似无的微风。", p: 5 },
+                { t: "B. 只有拥抱或耳语时，才能察觉到的隐秘气息。", p: 2 },
+                { t: "C. 人还没到，气场先到，留下强烈的记忆点。", p: 6 },
+                { t: "D. 只有我自己低头时能闻到，取悦自己就够了。", p: 1 }
+            ]
+        },
+        {
+            q: "【人群定格】初次步入一个完全陌生的聚会，你通常的状态是？",
+            options: [
+                { t: "A. 游刃有余地开启话题，很快和大家打成一片。", p: 4 },
+                { t: "B. 找个安静的角落观察，等别人来主动搭话。", p: 0 },
+                { t: "C. 举杯微笑，保持礼貌但难以靠近的距离。", p: 3 },
+                { t: "D. 顺其自然地成为话题中心，自带光芒。", p: 6 }
+            ]
+        },
+        {
+            q: "【防御机制】你希望这支香水，在你的社交中扮演什么样的角色？",
+            options: [
+                { t: "A. 一层透明的保护罩，散发着\"生人勿近\"的信号。", p: 1 },
+                { t: "B. 一张友好的隐形名片，帮我拉近与他人的距离。", p: 5 },
+                { t: "C. 一件无形的华服，在我怯场时赋予我大杀四方的底气。", p: 3 },
+                { t: "D. 一把柔软的椅子，在疲惫时给我安抚。", p: 2 }
+            ]
+        },
+        {
+            q: "【情绪出口】面对压力或不开心时，你最有效的自我疗愈方式是？",
+            options: [
+                { t: "A. 出去大汗淋漓地运动，感受风的速度。", p: 0 },
+                { t: "B. 躲进被窝，点一份平时不敢吃的高热量甜品。", p: 7 },
+                { t: "C. 独自去没有人的地方走走，吹吹风理清思绪。", p: 1 },
+                { t: "D. 点燃香薰，安静地看书或冥想，彻底放空。", p: 2 }
+            ]
+        },
+        {
+            q: "【灵魂赞美】如果有人夸奖你，哪一句话最能击中你的内心？",
+            options: [
+                { t: "A. \"你总是充满活力，像个小太阳一样感染我。\"", p: 4 },
+                { t: "B. \"和你相处让人觉得很安心，什么都不用想。\"", p: 2 },
+                { t: "C. \"你身上有一种让人猜不透的神秘感。\"", p: 3 },
+                { t: "D. \"你真的很有品味，总能发现别人注意不到的美。\"", p: 3 }
+            ]
+        },
+        {
+            q: "【暗夜真我】当所有人都睡去，你面对真实的自己时，常有的情绪底色是？",
+            options: [
+                { t: "A. 终于可以卸下防备大口呼吸的轻盈与自由。", p: 1 },
+                { t: "B. 些许孤独，但依然很享受这份不被打扰的宁静。", p: 2 },
+                { t: "C. 容易陷入对过往人事物温柔的回忆与眷恋中。", p: 5 },
+                { t: "D. 血液里总有一种渴望随时出发、打破常规的冲动。", p: 3 }
+            ]
+        },
+        {
+            q: "【亲密关系】在亲密关系中，你更渴望建立怎样的羁绊？",
+            options: [
+                { t: "A. 势均力敌，各自独立但又并肩同行的同路人。", p: 2 },
+                { t: "B. 毫无保留的沉溺、热烈且极致的互相占有。", p: 6 },
+                { t: "C. 细水长流、充满默契，不用说话就懂的陪伴。", p: 0 },
+                { t: "D. 轻松有趣，像最好的玩伴一样能够一起放声大笑。", p: 4 }
+            ]
+        },
+        {
+            q: "【遗忘之境】如果可以把一段记忆永久封存在香水瓶里，那会是？",
+            options: [
+                { t: "A. 某个夏日午后，和朋友在海边无忧无虑的大笑。", p: 4 },
+                { t: "B. 某次雨中漫步时，闻到的清冷草木香气。", p: 1 },
+                { t: "C. 一个深沉的拥抱留在大衣上的余温。", p: 7 },
+                { t: "D. 一个人独自旅行时，在异国他乡看到的壮丽日落。", p: 3 }
+            ]
+        },
+        {
+            q: "【高光时刻】闭上眼睛想象，你脑海中自己最迷人的瞬间是？",
+            options: [
+                { t: "A. 专注工作或阅读时，极其认真的侧脸。", p: 2 },
+                { t: "B. 穿上盛装，自信且毫无怯意地走向人群的那一刻。", p: 6 },
+                { t: "C. 穿着宽大的睡衣，不修边幅却惬意伸懒腰的早晨。", p: 0 },
+                { t: "D. 迎着冷风，眼神坚定地做出某个重要决定的瞬间。", p: 1 }
+            ]
+        },
+        {
+            q: "【最终记忆】当你转身离开一个房间后，你希望在那里的空气中，留下关于你的什么印象？",
+            options: [
+                { t: "A. 一阵若有似无的微风，干净、舒服且毫无负担。", p: 0 },
+                { t: "B. 一份让人觉得踏实、瞬间被治愈的安全感。", p: 2 },
+                { t: "C. 一段带有距离感、让人忍不住想去探究的迷人余韵。", p: 3 },
+                { t: "D. 一种充满生命力、让人回忆起来就会心一笑的明朗。", p: 4 }
+            ]
+        }
+    ];
+
+    // --- 状态管理区 ---
+    let currentIndex = 0;
+    let answers = {}; // { questionIndex: profileId }
+    let transitionTimeout;
+
+    // --- DOM 元素 ---
+    const screens = {
+        intro: document.getElementById('screen-intro'),
+        quiz: document.getElementById('screen-quiz'),
+        loading: document.getElementById('screen-loading'),
+        result: document.getElementById('screen-result')
+    };
+
+    const ui = {
+        progressText: document.getElementById('progress-text'),
+        progressFill: document.getElementById('progress-fill'),
+        questionText: document.getElementById('question-text'),
+        optionsContainer: document.getElementById('options-container'),
+        btnPrev: document.getElementById('btn-prev'),
+        btnNext: document.getElementById('btn-next')
+    };
+
+    // --- 核心逻辑 ---
+
+    function switchScreen(targetScreen) {
+        Object.values(screens).forEach(s => {
+            s.style.opacity = '0';
+            setTimeout(() => {
+                s.classList.remove('active');
+            }, 150);
+        });
+        
+        setTimeout(() => {
+            targetScreen.classList.add('active');
+            // 触发回流重绘
+            void targetScreen.offsetWidth;
+            targetScreen.style.opacity = '1';
+        }, 160);
+    }
+
+    // 新增：兑换码验证逻辑
+    function checkCodeAndStart() {
+        const input = document.getElementById('access-code');
+        const error = document.getElementById('code-error');
+        // 将输入内容去空格并自动转为大写，方便匹配
+        const code = input.value.trim().toUpperCase();
+
+        if (code === 'VBNM') {
+            // 验证通过
+            error.style.opacity = '0';
+            startTest();
+        } else {
+            // 验证失败，显示错误并加上抖动特效
+            error.style.opacity = '1';
+            input.classList.add('shake');
+            setTimeout(() => {
+                input.classList.remove('shake');
+            }, 400);
+        }
+    }
+
+    function startTest() {
+        currentIndex = 0;
+        answers = {};
+        switchScreen(screens.quiz);
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const qData = questions[currentIndex];
+        
+        // 更新进度条
+        ui.progressText.innerText = `${(currentIndex + 1).toString().padStart(2, '0')} / 20`;
+        ui.progressFill.style.width = `${((currentIndex + 1) / 20) * 100}%`;
+        
+        // 渲染题目和淡入动画
+        ui.questionText.style.opacity = 0;
+        ui.optionsContainer.style.opacity = 0;
+        
+        setTimeout(() => {
+            ui.questionText.innerText = qData.q;
+            ui.optionsContainer.innerHTML = '';
+            
+            qData.options.forEach((opt, idx) => {
+                const btn = document.createElement('div');
+                btn.className = `option-item ${answers[currentIndex] === opt.p && answers[`raw_${currentIndex}`] === idx ? 'selected' : ''}`;
+                btn.innerText = opt.t;
+                btn.onclick = () => selectOption(idx, opt.p, btn);
+                ui.optionsContainer.appendChild(btn);
+            });
+            
+            ui.questionText.style.opacity = 1;
+            ui.optionsContainer.style.opacity = 1;
+        }, 150);
+
+        // 按钮状态控制
+        ui.btnPrev.disabled = currentIndex === 0;
+        ui.btnNext.disabled = answers[currentIndex] === undefined;
+    }
+
+    function selectOption(optIndex, profileId, btnElement) {
+        clearTimeout(transitionTimeout);
+        
+        // 记录答案
+        answers[currentIndex] = profileId;
+        answers[`raw_${currentIndex}`] = optIndex; // 记录原始点击位置用于UI回显
+        
+        // 更新UI
+        document.querySelectorAll('.option-item').forEach(el => el.classList.remove('selected'));
+        btnElement.classList.add('selected');
+        ui.btnNext.disabled = false;
+
+        // 极速自动跳转
+        transitionTimeout = setTimeout(() => {
+            nextQuestion();
+        }, 250); // 250ms后跳转，保证丝滑
+    }
+
+    function nextQuestion() {
+        if (answers[currentIndex] === undefined) return;
+        
+        if (currentIndex < questions.length - 1) {
+            currentIndex++;
+            renderQuestion();
+        } else {
+            generateResult();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentIndex > 0) {
+            clearTimeout(transitionTimeout);
+            currentIndex--;
+            renderQuestion();
+        }
+    }
+
+    function generateResult() {
+        switchScreen(screens.loading);
+        
+        // 计算逻辑：引入权重机制，解决平分导致的随机问题
+        const counts = Array(8).fill(0);
+        for (let i = 0; i < 20; i++) {
+            if(answers[i] !== undefined) {
+                // 核心修复：根据题目深度赋予不同权重
+                // 第1-10题：基础感官（权重1）
+                // 第11-15题：社交倾向（权重1.5）
+                // 第16-20题：灵魂底色（权重2）
+                let weight = 1;
+                if (i >= 10 && i < 15) weight = 1.5;
+                if (i >= 15) weight = 2;
+                
+                counts[answers[i]] += weight;
+            }
+        }
+        
+        let maxIndex = 0;
+        let maxCount = 0;
+        counts.forEach((count, idx) => {
+            if (count > maxCount) {
+                maxCount = count;
+                maxIndex = idx;
+            }
+        });
+
+        // 渲染结果页
+        setTimeout(() => {
+            const resData = profiles[maxIndex];
+            
+            document.getElementById('res-title').innerText = resData.title;
+            document.getElementById('res-vibe').innerText = resData.vibe;
+            document.getElementById('res-tone').innerText = resData.tone;
+            document.getElementById('res-notes').innerText = resData.notes;
+            document.getElementById('res-scene').innerText = resData.scene;
+            document.getElementById('res-movie').innerText = resData.movie;
+            
+            const listContainer = document.getElementById('res-list');
+            listContainer.innerHTML = '';
+            resData.list.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'perfume-item';
+                li.innerHTML = `<span class="perfume-name">${item.name}</span>${item.desc}`;
+                listContainer.appendChild(li);
+            });
+            
+            switchScreen(screens.result);
+        }, 1200); // 假装分析1.2秒，增加仪式感
+    }
+
+    function restartTest() {
+        switchScreen(screens.intro);
+        setTimeout(() => {
+            currentIndex = 0;
+            answers = {};
+            document.querySelectorAll('.option-item').forEach(el => el.classList.remove('selected'));
+        }, 200);
+    }
+
+    function shareResult() {
+        const btn = document.querySelector('.action-buttons .btn-primary');
+        const originalText = btn.innerText;
+        btn.innerText = "正在生成海报...";
+        btn.disabled = true;
+
+        const resultScroll = document.querySelector('.result-scroll');
+        const actionBtns = document.querySelector('.action-buttons');
+
+        // 临时修改样式，确保能截取到完整的长图
+        actionBtns.style.display = 'none';
+        const originalOverflow = resultScroll.style.overflowY;
+        const originalHeight = resultScroll.style.height;
+        resultScroll.style.overflowY = 'visible';
+        resultScroll.style.height = 'auto';
+        
+        // 加一点内边距让生成的海报边距更好看
+        const originalPadding = resultScroll.style.padding;
+        resultScroll.style.padding = '30px';
+
+        // 核心修复：调用 html2canvas 真正生成图片
+        html2canvas(resultScroll, {
+            backgroundColor: '#F7F5F0', // 使用主题暖沙色作为海报底色
+            scale: 2, // 提高海报清晰度
+            useCORS: true
+        }).then(canvas => {
+            // 恢复原有样式
+            resultScroll.style.overflowY = originalOverflow;
+            resultScroll.style.height = originalHeight;
+            resultScroll.style.padding = originalPadding;
+            actionBtns.style.display = 'flex';
+
+            // 触发图片下载
+            const link = document.createElement('a');
+            link.download = '专属气味人格海报.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+
+            btn.innerText = "✨ 保存成功！";
+            btn.style.backgroundColor = "#8A755D";
+
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.backgroundColor = "";
+                btn.disabled = false;
+            }, 3000);
+        }).catch(err => {
+            console.error('海报生成失败', err);
+            // 恢复原有样式
+            resultScroll.style.overflowY = originalOverflow;
+            resultScroll.style.height = originalHeight;
+            resultScroll.style.padding = originalPadding;
+            actionBtns.style.display = 'flex';
+            
+            btn.innerText = "生成失败，请重试";
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }, 3000);
+        });
+    }
+
+</script>
+</body>
+</html>
